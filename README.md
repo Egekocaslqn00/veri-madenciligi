@@ -16,6 +16,14 @@ Veriler simülasyonla üretildiği için herhangi bir mağazanın gerçek satı�
 6. En iyi makine öğrenmesi modeli, basit “önceki gün” ve “geçen haftanın aynı günü” tahminleriyle, ayrılmış test döneminde karşılaştırılır.
 7. MAE, RMSE ve MAPE hata ölçüleri raporlanır; sentetik veri, model karşılaştırması ve test tahminleri CSV olarak kaydedilir.
 
+## Kullanılan veri madenciliği algoritmaları
+
+- **Random Forest Regresyonu (ana algoritma):** Farklı örnekler ve özellik alt kümeleriyle çok sayıda karar ağacı kurar; ağaçların tahminlerini birleştirerek sayısal satış miktarını tahmin eder. Bu çalışmadaki son testte çapraz doğrulamayla seçilen model Random Forest oldu.
+- **HistGradientBoosting Regresyonu (karşılaştırma algoritması):** Karar ağaçlarını ardışık olarak kurar; her yeni ağaç önceki adımların tahmin hatalarını azaltmaya çalışır.
+- **Naif ve mevsimsel naif yöntemler (baz çizgiler):** Sırasıyla bir önceki günün satışını ve geçen haftanın aynı günündeki satışı tahmin olarak kullanır. Makine öğrenmesi modellerinin basit kurallara kıyasla fayda sağlayıp sağlamadığını kontrol etmek için kullanılır.
+
+Makine öğrenmesi algoritmalarının hiperparametreleri `GridSearchCV` ile aranır. Eğitim verisinde beş parçalı `TimeSeriesSplit` kullanılır; böylece doğrulama sırasında geçmişten geleceğe doğru ilerlenir ve zaman sırası korunur. Seçim ölçütü ortalama mutlak hata (MAE)'dir.
+
 ### Tahmin varsayımı
 
 Bu örnek **bir gün sonrası için kayan tahmin** yaklaşımını kullanır: her gün tahmin yapılırken önceki günlerin gerçekleşmiş satışlarının bilindiği varsayılır. Kampanya ve fiyat bilgileri de tahmin anında biliniyor kabul edilir. Bir ay gibi uzun gelecek dönemleri, ara günlerin gerçek satışları olmadan tahmin etmek farklı bir problem olur.
